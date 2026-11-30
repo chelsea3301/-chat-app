@@ -2,19 +2,26 @@ Feature 3: Conversation Memory and Saved History
 
 Testing Checklist
 
-1. Confirm that the class can be created successfully.
-2. Test adding user messages and chatbot responses to the history.
-3. Confirm that multiple messages are stored in the correct order.
-4. Test saving conversation history to a file.
-5. Test loading previously saved conversation history.
-6. Confirm that loaded messages match the saved messages.
-7. Test the program when the history file does not exist.
-8. Test the program when the history file is empty.
+1. Confirm that a ChatSession object can be created successfully.
+2. Test adding user messages and chatbot responses to the conversation history.
+3. Confirm that every turn identifies its speaker as either user or bot.
+4. Confirm that multiple conversation turns are stored in the correct order.
+5. Test whether the chatbot recognises and remembers a user’s name.
+6. Test saving conversation history to a plain text file using save(path).
+7. Confirm that each saved turn appears on a separate line in the correct format.
+8. Test loading previously saved conversations using load(path).
+9. Confirm that loaded messages match the saved messages.
+10. Test automatic saving when the user types bye.
+11. Confirm that automatic saving creates a timestamped file in the history/ folder.
+12. Test the program when the history file does not exist.
+13. Test the program when the history file is empty or contains invalid data.
 
 Expected Results
 
-* Messages should be stored correctly.
-* Conversation history should be saved successfully.
+* A ChatSession object should be created successfully.
+* User and chatbot messages should be stored in the correct order.
+* The chatbot should remember the user’s name when provided.
+* Conversation history should be saved in readable plain text format.
 * Previously saved messages should be loaded correctly.
-* Messages should appear in the correct order.
-* Missing or empty files should be handled without crashing.
+* Typing bye should automatically save the conversation.
+* Missing, empty or invalid files should be handled without crashing.

@@ -1,84 +1,171 @@
 # CS 212 Final Project: Chat App
 # Feature 3: Conversation Memory and Saved History
-# Development assistance: ChatGPT (OpenAI)
+# Development assistance: ChatGPT (OpenAI GPT-6)
 # Editor: TextEdit
 # Language: Python 3.10+
 
-import json
+import re
 from pathlib import Path
+from datetime import datetime
 
 
-HISTORY_FILE = Path(__file__).resolve().parent.parent / "data" / "conversation_history.json"
+HISTORY_DIR = Path(__file__).resolve().parent.parent / "history"
 
 
-class ConversationMemory:
+class ChatSession:
 
     def __init__(self):
-        self.history = []
+        self.turns = []
+        self.user_name = None
 
-    def add_message(self, role, message):
+    def add_turn(self, speaker, message):
+        if speaker not in ("user", "bot"):
+            raise ValueError("Speaker must be 'user' or 'bot'.")
+
         entry = {
-            "role": role,
+            "speaker": speaker,
             "message": message
         }
-        self.history.append(entry)
 
-    def save_history(self):
+        self.turns.append(entry)
+
+        if speaker == "user":
+            match = re.search(
+                r"my name is ([A-Za-z]+)",
+                message,
+                re.IGNORECASE
+            )
+
+            if match:
+                self.user_name = match.group(1)
+
+    def save(self, path):
         try:
-            with open(HISTORY_FILE, "w", encoding="utf-8") as file:
-                json.dump(self.history, file, indent=4)
+            file_path = Path(path)
+            file_path.parent.mkdir(parents=True, exist_ok=True)
+
+            with open(file_path, "w", encoding="utf-8") as file:
+                for turn in self.turns:
+                    file.write(
+                        f"{turn['speaker']}: {turn['message']}\n"
+                    )
 
             print("Conversation history saved successfully.")
+            return True
 
         except OSError:
             print("Error: Unable to save conversation history.")
+            return False
 
-    def load_history(self):
-        if not HISTORY_FILE.exists():
-            print("No saved conversation history found.")
-            return
-
+    def load(self, path):
         try:
-            with open(HISTORY_FILE, "r", encoding="utf-8") as file:
-                content = file.read()
+            file_path = Path(path)
 
-                if not content.strip():
-                    print("The conversation history file is empty.")
-                    self.history = []
-                    return
+            with open(file_path, "r", encoding="utf-8") as file:
+                content = file.readlines()
 
-                self.history = json.loads(content)
+            loaded_turns = []
+
+            for line in content:
+                line = line.rstrip("\n")
+
+                if not line:
+                    continue
+
+                if ": " not in line:
+                    print("Error: Invalid conversation history format.")
+                    return False
+
+                speaker, message = line.split(": ", 1)
+
+                if speaker not in ("user", "bot"):
+                    print("Error: Invalid speaker in history file.")
+                    return False
+
+                loaded_turns.append({
+                    "speaker": speaker,
+                    "message": message
+                })
+
+            self.turns = loaded_turns
+            self.user_name = None
+
+            for turn in self.turns:
+                if turn["speaker"] == "user":
+                    match = re.search(
+                        r"my name is ([A-Za-z]+)",
+                        turn["message"],
+                        re.IGNORECASE
+                    )
+
+                    if match:
+                        self.user_name = match.group(1)
 
             print("Conversation history loaded successfully.")
+            return True
 
-        except (OSError, json.JSONDecodeError):
+        except FileNotFoundError:
+            print("No saved conversation history found.")
+            return False
+
+        except OSError:
             print("Error: Unable to load conversation history.")
+            return False
 
     def display_history(self):
-        if not self.history:
+        if not self.turns:
             print("No conversation history to display.")
             return
 
         print("\nConversation History")
         print("--------------------")
 
-        for entry in self.history:
-            print(f"{entry['role']}: {entry['message']}")
+        for turn in self.turns:
+            print(f"{turn['speaker']}: {turn['message']}")
 
 
 def main():
-    memory = ConversationMemory()
+    session = ChatSession()
 
-    memory.add_message("You", "Hello!")
-    memory.add_message("Chatbot", "Hello! How can I help you?")
-    memory.add_message("You", "How are you?")
-    memory.add_message("Chatbot", "I'm doing well, thanks for asking!")
+    print("Chatbot: Hello! Start chatting with me.")
+    print("Chatbot: Type 'bye' to end the conversation.\n")
 
-    memory.save_history()
+    while True:
+        try:
+            user_message = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nChat ended.")
+            break
 
-    memory.load_history()
+        session.add_turn("user", user_message)
 
-    memory.display_history()
+        if user_message.lower() == "bye":
+            bot_reply = "Goodbye! Have a great day!"
+            print(f"Chatbot: {bot_reply}")
+
+            session.add_turn("bot", bot_reply)
+
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = f"conversation_{timestamp}.txt"
+
+            session.save(HISTORY_DIR / filename)
+            break
+
+        elif not user_message:
+            bot_reply = "Please enter a message."
+
+        elif session.user_name and re.search(
+            r"\bwhat is my name\b",
+            user_message,
+            re.IGNORECASE
+        ):
+            bot_reply = f"Your name is {session.user_name}."
+
+        else:
+            bot_reply = "I am here to chat with you!"
+
+        print(f"Chatbot: {bot_reply}")
+        session.add_turn("bot", bot_reply)
 
 
 if __name__ == "__main__":
