@@ -1,15 +1,16 @@
-Feature 7: Conversation History Analyser
+# Feature 7: Conversation History Analyser
 
-Purpose
+## Purpose
 
-The program should analyse saved conversation history and provide simple statistics about the conversations.
+The program should analyse saved conversation history and provide statistics about the words used by the user.
 
-Requirements
+## Requirements
 
-1. The program must load saved conversation history from the JSON file.
-2. It must count the total number of messages.
-3. It must count the number of messages from the user and the chatbot separately.
-4. It must identify the most frequently used words in the conversation.
-5. It must display the analysis results clearly.
-6. It must handle missing or empty history files without crashing.
-7. It must handle cases where there is no conversation history to analyse.
+1. The program must load saved conversation transcripts from the `history/` folder.
+2. It must allow the user to select a saved conversation by filename or from a numbered list.
+3. It must analyse messages written by the user only, ignoring chatbot responses.
+4. It must count the frequency of words used by the user.
+5. It must display the ten most frequently used words and their counts.
+6. It may use an optional stopwords file stored in `data/stopwords.txt` to ignore common words.
+7. It must handle missing or empty history files without crashing.
+8. It must handle cases where there are no user messages to analyse.
