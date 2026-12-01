@@ -1,8 +1,12 @@
-Feature 6: Mood-Based Reply Selection Plan
+# Feature 6: Mood-Based Reply Selection Plan
 
-1. Create a dictionary containing mood keywords and corresponding moods.
-2. Create a dictionary containing responses for each mood.
-3. Write a function that checks the user’s message for mood keywords.
-4. Select a random response that matches the detected mood.
-5. Use a default response when no mood is detected.
-6. Test the program with different messages and moods.
+1. Create a set of positive words.
+2. Create a set of negative words.
+3. Convert the user's message to lowercase and split it into words.
+4. Count the positive words found in the message.
+5. Count the negative words found in the message.
+6. Calculate the mood score by subtracting the negative count from the positive count.
+7. Select an upbeat response if the score is positive.
+8. Select a calm and supportive response if the score is negative.
+9. Select a neutral response if the score is zero.
+10. Test the program with positive, negative, mixed, neutral, and empty messages.

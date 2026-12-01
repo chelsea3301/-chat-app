@@ -1,32 +1,33 @@
 # CS 212 Final Project: Chat App
 # Feature 6: Mood-Based Reply Selection
-# Development assistance: ChatGPT (OpenAI)
+# Development assistance: ChatGPT (OpenAI GPT-6)
 # Editor: TextEdit
 # Language: Python 3.10+
 
 import random
 
-MOOD_KEYWORDS = {
-    "happy": ["happy", "excited", "great", "joy", "wonderful", "amazing"],
-    "sad": ["sad", "depressed", "lonely", "upset", "unhappy", "cry"],
-    "angry": ["angry", "mad", "annoyed", "furious", "irritated"]
+POSITIVE_WORDS = {
+    "happy", "excited", "great", "joy", "wonderful",
+    "amazing", "good", "love", "excellent", "awesome",
+    "hopeful", "glad", "fantastic", "beautiful", "enjoy"
+}
+
+NEGATIVE_WORDS = {
+    "sad", "depressed", "lonely", "upset", "unhappy",
+    "cry", "angry", "mad", "annoyed", "furious",
+    "irritated", "bad", "hate", "terrible", "awful"
 }
 
 MOOD_RESPONSES = {
-    "happy": [
+    "positive": [
         "That's wonderful! I'm glad you're feeling good.",
-        "Your happiness is contagious!",
+        "Your positive energy is contagious!",
         "That's great to hear! Keep enjoying your day."
     ],
-    "sad": [
+    "negative": [
         "I'm sorry you're feeling this way. I'm here to listen.",
         "It's okay to have difficult days. Be kind to yourself.",
         "I hope things get better for you soon."
-    ],
-    "angry": [
-        "That sounds frustrating. Take a moment to breathe.",
-        "I understand that you're upset. Try to take things one step at a time.",
-        "It's okay to feel angry. Give yourself some time to calm down."
     ],
     "neutral": [
         "Tell me more.",
@@ -35,19 +36,28 @@ MOOD_RESPONSES = {
     ]
 }
 
-def detect_mood(message):
-    message = message.lower()
 
-    for mood, keywords in MOOD_KEYWORDS.items():
-        for keyword in keywords:
-            if keyword in message:
-                return mood
+def calculate_mood_score(message):
+    words = message.lower().split()
 
-    return "neutral"
+    positive_count = sum(1 for word in words if word.strip(".,!?;:") in POSITIVE_WORDS)
+    negative_count = sum(1 for word in words if word.strip(".,!?;:") in NEGATIVE_WORDS)
 
-def select_reply(mood):
-    responses = MOOD_RESPONSES.get(mood, MOOD_RESPONSES["neutral"])
-    return random.choice(responses)
+    return positive_count - negative_count
+
+
+def select_reply(score):
+    if score > 0:
+        mood = "positive"
+    elif score < 0:
+        mood = "negative"
+    else:
+        mood = "neutral"
+
+    reply = random.choice(MOOD_RESPONSES[mood])
+
+    return mood, reply
+
 
 def main():
     print("Mood-Based Chatbot")
@@ -59,11 +69,13 @@ def main():
         print("You entered an empty message.")
         return
 
-    mood = detect_mood(message)
-    reply = select_reply(mood)
+    score = calculate_mood_score(message)
+    mood, reply = select_reply(score)
 
+    print(f"Mood score: {score}")
     print(f"Detected mood: {mood}")
     print(f"Chatbot: {reply}")
+
 
 if __name__ == "__main__":
     main()
