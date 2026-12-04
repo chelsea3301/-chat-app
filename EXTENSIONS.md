@@ -31,4 +31,4 @@ While developing this extension, I learned how to read data from a JSON file, pr
 
 6. What Still Needs Work
 
-The extension currently works as a separate module. It could be improved by integrating it directly into the main chat application so users can export their conversations while using the chatbot. It could also provide more export formats in the future.
+The Conversation Exporter is now integrated into the main chat application and can be accessed using the /export command. However, it could be improved by allowing users to choose where to save the exported file and by supporting additional export formats in the future.
